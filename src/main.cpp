@@ -15,7 +15,8 @@ int main(int argc, char* argv[]) {
 
     std::cout << "Filevester Interactive Shell\n";
     std::cout << "Commands:\n";
-    std::cout << "  send <target_ip> <target_port> <filepath>\n";
+    std::cout << "  send  <target_ip> <target_port> <filepath>\n";
+    std::cout << "  fetch <target_ip> <target_port> <remote_filepath>\n";
     std::cout << "  exit\n";
 
     std::string line;
@@ -25,19 +26,23 @@ int main(int argc, char* argv[]) {
         if (line.empty()) continue;
 
         std::stringstream ss(line);
-        std::string command;
-        ss >> command;
+        std::string cmd;
+        ss >> cmd;
 
-        if (command == "exit") {
+        if (cmd == "exit") {
             break;
-        } else if (command == "send") {
-            std::string ip, target_port_str, filepath;
-            ss >> ip >> target_port_str >> filepath;
-            if (ip.empty() || target_port_str.empty() || filepath.empty()) {
-                std::cout << "Invalid format. Use: send <ip> <port> <filepath>\n";
+        } else if (cmd == "send" || cmd == "fetch") {
+            std::string ip, port_str, path;
+            ss >> ip >> port_str >> path;
+            if (ip.empty() || port_str.empty() || path.empty()) {
+                std::cout << "Usage: " << cmd << " <ip> <port> <path>\n";
                 continue;
             }
-            local_node.send_file(ip, std::stoi(target_port_str), filepath);
+            int tport = std::stoi(port_str);
+            if (cmd == "send")
+                local_node.send_file(ip, tport, path);
+            else
+                local_node.fetch_file(ip, tport, path);
         } else {
             std::cout << "Unknown command.\n";
         }

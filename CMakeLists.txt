@@ -12,7 +12,9 @@ include_directories(include)
 find_package(Threads REQUIRED)
 
 # Create the protocol library
-add_library(filevester_protocol src/node.cpp src/protocol.cpp)
+add_library(filevester_protocol src/node.cpp src/protocol.cpp
+        src/compressor.cpp
+        src/compressor.h)
 target_link_libraries(filevester_protocol Threads::Threads)
 
 # Create the executable
